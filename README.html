@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StoryVault · Project continuity</title>
+<link rel="icon" href="static/favicon.svg">
+<style>
+*{box-sizing:border-box}
+body{background:#f6f5fc;color:#302946;font:17px/1.65 system-ui,sans-serif;margin:0}
+main{max-width:1024px;margin:0 auto;padding:22px 5vw 80px}
+nav{display:flex;gap:12px;flex-wrap:wrap;align-items:center;font-size:14px;padding:8px 0}
+nav b{margin-right:auto}nav span{border:1px solid #d5caef;border-radius:8px;padding:3px 10px;background:#ede8fb}
+img{display:block;width:100%;height:auto;border-radius:14px}
+p:has(img){margin:30px 0 14px}p:has(em){font-size:.88em;color:#635581}
+h1,h2,h3{letter-spacing:-.035em;line-height:1.18;color:#342161}
+h1{font-size:clamp(31px,4.25vw,50px);margin-bottom:18px}
+h2{margin-top:54px;border-top:1px solid #cbdad0;padding-top:32px}
+a{color:#593ca6;text-underline-offset:3px}
+code{font-size:.89em;background:#ebe7f8;padding:2px 4px;overflow-wrap:anywhere}
+pre{background:#241942;color:#f2fff9;overflow:auto;border-radius:12px;padding:18px}
+pre code{background:none;padding:0}
+blockquote{border-left:4px solid #7e5cca;padding:1px 24px;margin:20px 0;background:white;border-radius:0 12px 12px 0}
+table{font-size:15px;border-collapse:collapse;width:100%;background:white}
+.scroll{overflow:auto;border:1px solid #d1dfd7;border-radius:12px}
+th,td{padding:12px 16px;text-align:left;vertical-align:top;border-bottom:1px solid #dae4df}
+th{background:#ede8fb}
+li{margin-bottom:8px}
+@media print{body{background:white}img,pre,tr{break-inside:avoid}h2{break-after:avoid}}
+</style></head>
+<body><main><nav><b><a href="https://github.com/n00bgames/StoryVault">StoryVault on GitHub</a></b><span>Early access</span><span>SQLCipher</span><span>Docker Compose</span></nav>
+<h1>StoryVault</h1>
+<p><strong>Keep a project&#39;s facts, decisions and open questions together on your own machine.</strong> StoryVault is an encrypted local workspace for fiction, nonfiction and software projects. Track what the reader knows, why a design changed or which test still needs to pass. Give a local AI assistant a project brief when you want a second pair of eyes.</p>
+<p><a href="#install">Install</a> · <a href="#customize">Customize</a> · <a href="docs/strata-vcm.md">Connect STRATA and VCM</a> · <a href="#backup-and-restore">Back up</a></p>
+<p><img src="docs/project.png" alt="The Last Ferry project with characters, places and continuity notes"></p>
+<p><em>The Last Ferry and Northwind are fictional. All examples and screenshots use simulated data.</em></p>
+<h2 id="install">Install</h2>
+<p>Use a recent Docker Compose v2 installation with Linux containers. The tested target is Linux x86-64, including Docker Desktop on Windows. The image uses Python 3.12, Flask and SQLCipher. No model, cloud account, GPU or separate database server is required.</p>
+<pre><code class="language-sh">git clone https://github.com/n00bgames/StoryVault.git
+cd StoryVault
+docker compose up -d --build --wait
+</code></pre>
+<p>Open <a href="http://127.0.0.1:8123">StoryVault on this computer</a> and create the master account immediately. The first person to complete setup controls this vault. Choose a unique password and keep it in a password manager.</p>
+<ul>
+<li><strong>Check startup</strong> with <code>docker compose ps</code>. If port 8123 is in use, put <code>STORYVAULT_PORT=18123</code> in a local <code>.env</code> file before starting. The optional STRATA reader expects the default port.</li>
+<li><strong>Stop</strong> with <code>docker compose down</code>. The named volume remains. Do not add <code>-v</code> unless you intend to erase the volume.</li>
+<li><strong>Start again</strong> with <code>docker compose up -d --wait</code> from the same folder. Renaming the folder can change Compose&#39;s project name and select a different volume.</li>
+</ul>
+<h2 id="first-project">First project</h2>
+<ol>
+<li>Select <strong>+ New project</strong>. Give the project a short premise.</li>
+<li>Select <strong>+ Element</strong>. Try a character with a goal, a place with a constraint, and a plot beat tagged <code>chapter</code>. Search by name, tag, content or custom value.</li>
+<li>Mark a new idea <strong>Proposed</strong>. Move it to <strong>Approved</strong> when accepted. Use <strong>Canonical</strong> for facts later work must respect. Keep abandoned directions under <strong>Rejected</strong>.</li>
+<li>Open <strong>Digest</strong> for a Markdown brief. The default writing layout groups chapter summaries, characters, locations and other material. Customized layouts group entries by your type labels.</li>
+<li>Use <strong>Users</strong> to grant a separate account view or edit access to individual projects. A private element is visible to its author and the master. Editors can change shared entries. Viewers can read, export and copy whatever they can see.</li>
+</ol>
+<p><img src="docs/element.png" alt="Editing an element with review status, tags and private visibility"></p>
+<h2 id="genre-presets">Genre presets</h2>
+<p>Save multiple prompts under <strong>Presets</strong>. Give a mystery a tight viewpoint, set a documentary voice for nonfiction or define a code review checklist. Each account has its own library. <strong>Use VCM starter</strong> seeds an editable prompt for optional AI sessions.</p>
+<p><strong>Apply to project</strong> publishes a snapshot to authorized readers through the digest. Editing or deleting the library item leaves that snapshot in place. Reapply to refresh it or use <strong>Remove from project</strong> to withdraw it.</p>
+<p><img src="docs/presets.png" alt="A private library with an applied coastal mystery preset"></p>
+<h2 id="customize">Customize</h2>
+<p>The master account controls <strong>Customize</strong>. Appearance is shared across the installation. Fields and element types belong to the selected project.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Control</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Appearance</td>
+<td>Rename the app, choose the book or code mark, or upload a PNG, JPEG or WebP up to 4 MB. The sign-in screen and browser tab use the same branding.</td>
+</tr>
+<tr>
+<td>Fields</td>
+<td>Rename built-in labels. Add, rename or delete short and long text fields. Renaming preserves values.</td>
+</tr>
+<tr>
+<td>Element types</td>
+<td>Add, rename or remove categories. Removing a type moves its entries to the fallback category. The fallback can be renamed.</td>
+</tr>
+<tr>
+<td>Software project</td>
+<td>Preview a layout for components, milestones, specifications and tests. Add Owner, Issue ID and Acceptance criteria. Save the project layout to apply it.</td>
+</tr>
+</tbody></table></div>
+<p>Name and type keep each entry identifiable. The privacy control stays available. You can remove tags, content and review status. <strong>Confirmed field deletion clears that field throughout the project</strong>, including private entries. Removing review status resets decisions to proposed. Adding the field back starts empty. Back up before changing a populated layout.</p>
+<p><img src="docs/fields.png" alt="Project field editor with a custom iteration field"></p>
+<h2 id="from-manuscript-to-web-app">From manuscript to web app</h2>
+<p>Call the installation <em>Code Vault</em> and choose <strong>Software project</strong> in a new project. Record a design rule, link a component to an issue and write the acceptance criteria. Give a reviewer view access. At handoff, open the digest and decide what to test next. Keep source code in Git, build results in CI and the reasoning behind decisions here.</p>
+<p><img src="docs/software.png" alt="Code Vault with eight simulated web application records"></p>
+<h2 id="local-ai-sessions">Local AI sessions</h2>
+<p>StoryVault works independently. <a href="https://github.com/n00bgames/vcm">VCM</a> also runs independently of StoryVault. If you use both, StoryVault holds project records while VCM carries selected preferences and next actions between sessions.</p>
+<p><a href="docs/strata-vcm.md">Connect StoryVault to STRATA and VCM</a> shows how to grant a read-only account access to one project, configure both MCP servers, and test a handoff one model at a time. The reader cannot edit the project. Review proposed changes in the browser. Check where your model and chat client send or log tool results.</p>
+<h2 id="backup-and-restore">Backup and restore</h2>
+<ol>
+<li>As master, open <strong>Backup</strong>. Choose a strong, separate password of at least 12 characters. Download the encrypted database and store a second copy away from this machine.</li>
+<li>Test recovery in a separate installation with a different Compose project name, volume and port. Complete setup there to access the backup dialog.</li>
+<li>Select the backup file, supply its password and confirm replacement. Import replaces the whole destination vault and signs users out. Sign in with the accounts saved in the backup.</li>
+</ol>
+<p>The portable backup limit is 255 MiB. Only restore trusted files. <strong>Export</strong> downloads readable, unencrypted project JSON, including visible elements and their layout. It cannot restore a vault. A digest is readable text too.</p>
+<h2 id="privacy-and-limits">Privacy and limits</h2>
+<ul>
+<li>This early release binds to loopback and is intended for a trusted local computer. Keep it off the public internet. The built-in server handles one request at a time.</li>
+<li>SQLCipher encrypts the database. By default the database and generated key file share the Docker volume. Anyone who can copy both or control Docker can access the vault. Protect the host and use disk encryption where appropriate.</li>
+<li>The optional <code>VAULT_KEY</code> environment variable overrides the generated key if explicitly passed into the container. Keep it stable and outside version control. Changing it does not rotate existing data.</li>
+<li>The application name and icon appear before sign-in. Keep them free of sensitive details. Do not include real drafts, credentials, database files or unredacted screenshots in public issues.</li>
+</ul>
+<h2 id="update-and-test">Update and test</h2>
+<p>Create and verify a backup before upgrading. Review the <a href="https://github.com/n00bgames/StoryVault/releases">release notes</a> and run these commands in an unmodified checkout.</p>
+<pre><code class="language-sh">git pull --ff-only
+docker compose up -d --build --wait
+</code></pre>
+<p>Run the same isolated check as CI in a POSIX shell. It creates a temporary database and exercises access control, presets, layout changes, export, backup and restore. The wrong-password case deliberately triggers a SQLCipher diagnostic.</p>
+<pre><code class="language-sh">docker build -t storyvault-test .
+docker run --rm -i --network none --read-only --tmpfs /tmp storyvault-test python - &lt; tests/test_vault.py
+</code></pre>
+<h2 id="license">License</h2>
+<p><a href="LICENSE">Apache License 2.0</a>. Feedback on the <a href="https://github.com/n00bgames/StoryVault/issues">issue tracker</a> is welcome. Include the release version, operating system, Docker Compose version and steps using fictional data.</p>
+
+</main></body></html>

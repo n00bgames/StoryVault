@@ -1,0 +1,13 @@
+**
+!app.py
+!Dockerfile
+!requirements.txt
+!static/
+!static/index.html
+!static/favicon.svg
+!static/favicon.png
+!static/apple-touch-icon.png
+!static/code.svg
+!static/favicon.ico
+!static/settings.js
+!static/settings.css

@@ -1,0 +1,50 @@
+[hidden] { display:none!important }
+body>header .logo, #settings .row, #settings nav, #settings .icons button { display:flex;align-items:center;gap:10px }
+body>header .logo b { max-width:24ch;white-space:nowrap;overflow:hidden;text-overflow:ellipsis }
+body>header input[type=search] {min-width:100px}
+#authIcon {display:block;margin:0 auto 8px}
+#settings {border:1px solid var(--border);border-radius:18px;background:var(--panel);color:var(--text);width:min(660px,94vw);max-height:90vh;padding:0}
+#settings[open] {display:flex;flex-direction:column}
+#settings::backdrop {background:#060812aa;backdrop-filter:blur(3px)}
+#settings .row {justify-content:space-between;margin:10px 0}
+#settings .row:first-child, #settings nav, #settings .settingsFoot {padding:10px 24px}
+#settings h2 {font-size:21px;margin:0}
+#settings h3 {margin:10px 0}
+#settings nav {border-bottom:1px solid var(--border);padding-top:0;flex-wrap:wrap}
+#settings nav .active {color:var(--text);background:var(--panel2);border-color:var(--accent)}
+#settings .settingsBody {padding:14px 24px;overflow-y:auto}
+#settings .settingsBody .row {padding:0}
+#settings p {color:var(--muted);line-height:1.55;font-size:13px}
+#settings label {display:block;margin:18px 0 5px;font-size:12px;color:var(--muted)}
+#settings input, #settings select, #customFields :is(input,textarea) {font:inherit;color:inherit;background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:10px;width:100%;min-width:0}
+#settings select {width:130px;flex-shrink:0}
+#settings .icons {justify-content:flex-start;flex-wrap:wrap}
+#settings .settingsFoot {border-top:1px solid var(--border);padding-top:16px;margin-bottom:6px}
+#settingsError {color:#ffb3b3;font-size:13px}
+#settingsSave,#softwareLayout {flex-shrink:0}
+#layoutProject {overflow-wrap:anywhere}
+#coreFields {display:grid;grid-template-columns:repeat(auto-fit,minmax(148px,1fr));gap:10px;margin-bottom:20px}
+#coreFields label {margin:0}
+#coreFields input {margin-top:6px;color:var(--text);font-size:14px}
+#coreFields button {font-size:11px;margin-top:4px;padding:3px 8px}
+#coreFields input:disabled {opacity:.45}
+#elDrawer #elBody {min-height:120px}
+#elDrawer .body>div {flex-shrink:0}
+#customFields:empty {display:none}
+#customFields {display:grid;gap:12px}
+#customFields textarea {min-height:88px}
+#customFields :is(input,textarea) {display:block;margin-top:6px;font-size:14px;letter-spacing:normal;color:var(--text);text-transform:none}
+.card .extra {border-top:1px solid var(--border);padding-top:9px;margin-top:10px;color:var(--muted);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card .badge {max-width:100%;overflow-wrap:anywhere}
+#filters {max-height:42vh;overflow-y:auto}
+@media(max-width:1150px){
+ body {grid-template-rows:auto 1fr}
+ body>header {flex-wrap:wrap;gap:6px;padding:10px}
+ body>header .spacer {display:none}
+ body>header .logo b {max-width:16ch}
+}
+@media(max-width:520px){
+ #settings .settingsBody {padding:10px}
+ #settings select {width:100px}
+ #settings .row {gap:4px}
+}

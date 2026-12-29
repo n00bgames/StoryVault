@@ -1,0 +1,23 @@
+services:
+  story-vault:
+    build: .
+    restart: unless-stopped
+    read_only: true
+    init: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    ports:
+      - "127.0.0.1:${STORYVAULT_PORT:-8123}:8000"
+    volumes:
+      - stories:/data
+    tmpfs:
+      - /tmp
+    healthcheck:
+      test: ["CMD","python","-c","import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/',timeout=3)"]
+      interval: 30s
+      start_period: 10s
+      start_interval: 2s
+      timeout: 5s
+      retries: 3
+volumes:
+  stories:

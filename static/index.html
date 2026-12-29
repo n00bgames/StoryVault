@@ -1,0 +1,1053 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Story Vault</title>
+<link rel="icon" id="tabIcon" href="/static/favicon.svg">
+<link rel="apple-touch-icon" id="touchIcon" href="/static/apple-touch-icon.png">
+<link rel="stylesheet" href="/static/settings.css">
+<style>
+  :root {
+    --bg: #14161c;
+    --panel: #1c1f28;
+    --panel2: #232734;
+    --border: #2e3342;
+    --text: #e8e9ed;
+    --muted: #9aa0b0;
+    --accent: #8b7cf0;
+    --accent-dim: #6a5bd0;
+    --danger: #e05c6a;
+    --char: #f0a86c;
+    --loc: #6cc7f0;
+    --plot: #c07cf0;
+    --note: #7cd08f;
+    --other: #b0b4c0;
+    --voice: #e6c35c;
+    --ref: #5cc7b4;
+    --psy: #e67c9c;
+    --canon: #f5c542;
+    --rej: #c96a6a;
+    --reader: #7ca4e6;
+    --hand: #a98ce6;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    background: var(--bg); color: var(--text);
+    font-family: "Segoe UI", system-ui, sans-serif;
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    grid-template-rows: 56px 1fr;
+    grid-template-areas: "top top" "side main";
+  }
+  header {
+    grid-area: top; display: flex; align-items: center; gap: 14px;
+    padding: 0 18px; background: var(--panel); border-bottom: 1px solid var(--border);
+  }
+  header .logo { font-weight: 700; font-size: 17px; letter-spacing: .5px; }
+  header .logo span { color: var(--accent); }
+  header input[type=search] {
+    flex: 1; max-width: 420px; background: var(--panel2); color: var(--text);
+    border: 1px solid var(--border); border-radius: 8px; padding: 7px 12px; outline: none;
+  }
+  header input[type=search]:focus { border-color: var(--accent); }
+  header .spacer { flex: 1; }
+  button {
+    background: var(--panel2); color: var(--text); border: 1px solid var(--border);
+    border-radius: 8px; padding: 7px 13px; cursor: pointer; font-size: 13px;
+  }
+  button:hover { border-color: var(--accent); }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  button.primary:hover { background: var(--accent-dim); }
+  button.danger { color: var(--danger); }
+  aside {
+    grid-area: side; background: var(--panel); border-right: 1px solid var(--border);
+    display: flex; flex-direction: column; overflow: hidden;
+  }
+  aside h3 {
+    margin: 0; padding: 12px 16px 6px; font-size: 11px; text-transform: uppercase;
+    letter-spacing: 1px; color: var(--muted);
+  }
+  .proj-list { overflow-y: auto; flex: 0 0 auto; max-height: 40%; }
+  .proj {
+    padding: 9px 16px; cursor: pointer; border-left: 3px solid transparent;
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  }
+  .proj:hover { background: var(--panel2); }
+  .proj.active { border-left-color: var(--accent); background: var(--panel2); }
+  .proj .pname { font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .proj .pcount { font-size: 11px; color: var(--muted); }
+  .proj .pedit { font-size: 12px; color: var(--muted); padding: 2px 5px; border-radius: 6px; }
+  .proj .pedit:hover { color: var(--accent); background: var(--panel); }
+  .proj-actions { padding: 8px 16px; display: flex; gap: 8px; }
+  .filters { padding: 4px 12px 10px; display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip {
+    font-size: 12px; padding: 4px 10px; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--border); color: var(--muted); background: transparent;
+  }
+  .chip.active { color: #fff; border-color: var(--accent); background: var(--accent); }
+  .side-foot {
+    margin-top: auto; padding: 12px 16px; border-top: 1px solid var(--border);
+    font-size: 11px; color: var(--muted); display: flex; align-items: center; gap: 8px;
+  }
+  .side-foot .who { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .side-foot button { font-size: 11px; padding: 4px 8px; }
+  main { grid-area: main; overflow-y: auto; padding: 20px 24px; }
+  .empty { color: var(--muted); text-align: center; margin-top: 80px; font-size: 15px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+  .card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+    padding: 14px; cursor: pointer; transition: border-color .15s;
+  }
+  .card:hover { border-color: var(--accent); }
+  .card .badge {
+    display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: 999px;
+    margin-bottom: 8px; color: #14161c; font-weight: 600;
+  }
+  .status-badge {
+    display: inline-block; font-size: 10px; padding: 2px 8px; border-radius: 999px;
+    margin: 0 0 8px 6px; text-transform: uppercase; letter-spacing: .5px;
+    border: 1px solid var(--border); color: var(--muted);
+  }
+  .status-badge.st-approved { color: #7cd08f; border-color: #2c4a35; background: #22302a; }
+  .status-badge.st-canonical { color: #f5c542; border-color: #4a3d1c; background: #2e2814; }
+  .card h4 { margin: 0 0 6px; font-size: 15px; }
+  .card .tags { font-size: 11px; color: var(--accent); margin-bottom: 6px; }
+  .card .preview { font-size: 12px; color: var(--muted); line-height: 1.5;
+    display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+  .drawer {
+    position: fixed; top: 0; right: 0; bottom: 0; width: 420px; max-width: 92vw;
+    background: var(--panel); border-left: 1px solid var(--border);
+    display: flex; flex-direction: column; transform: translateX(100%);
+    transition: transform .2s ease; z-index: 20;
+  }
+  .drawer.open { transform: translateX(0); }
+  .drawer header { background: transparent; border-bottom: 1px solid var(--border); padding: 12px 18px; }
+  .drawer .body { flex: 1; overflow-y: auto; padding: 16px 18px; display: flex; flex-direction: column; gap: 14px; }
+  .drawer label { font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); display: block; margin-bottom: 5px; }
+  .drawer input, .drawer select, .drawer textarea {
+    width: 100%; background: var(--panel2); border: 1px solid var(--border);
+    color: var(--text); border-radius: 8px; padding: 9px 12px; font-size: 14px;
+    font-family: inherit; outline: none;
+  }
+  .drawer textarea { min-height: 240px; resize: vertical; line-height: 1.55; }
+  .drawer input:focus, .drawer select:focus, .drawer textarea:focus { border-color: var(--accent); }
+  .drawer .foot { padding: 12px 18px; border-top: 1px solid var(--border); display: flex; gap: 8px; }
+  .checkline { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
+  .checkline input { width: auto; }
+  .backdrop {
+    position: fixed; inset: 0; background: rgba(0,0,0,.35);
+    opacity: 0; pointer-events: none; transition: opacity .2s; z-index: 10;
+  }
+  .backdrop.show { opacity: 1; pointer-events: auto; }
+  .login {
+    position: fixed; inset: 0; background: rgba(10, 11, 15, .85);
+    display: none; align-items: center; justify-content: center; z-index: 30;
+  }
+  .login.show { display: flex; }
+  .login .card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
+    padding: 28px 30px; width: 340px; display: flex; flex-direction: column; gap: 12px;
+  }
+  .login h2 { margin: 0; font-size: 17px; }
+  .login p { margin: 0; font-size: 12px; color: var(--muted); line-height: 1.5; }
+  .login input {
+    background: var(--panel2); border: 1px solid var(--border); color: var(--text);
+    border-radius: 8px; padding: 10px 12px; font-size: 14px; outline: none;
+  }
+  .login input:focus { border-color: var(--accent); }
+  .login .err { color: var(--danger); font-size: 12px; min-height: 14px; }
+  /* users modal */
+  .umodal {
+    position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    width: 680px; max-width: 94vw; max-height: 84vh;
+    background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
+    display: none; flex-direction: column; z-index: 25;
+  }
+  .umodal.open { display: flex; }
+  .umodal header { background: transparent; border-bottom: 1px solid var(--border);
+    padding: 14px 18px; display: flex; justify-content: space-between; align-items: center; }
+  .umodal .ubody { flex: 1; overflow-y: auto; padding: 14px 18px; display: flex; flex-direction: column; gap: 14px; }
+  .urow { border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+  .urow .uhead { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+  .urow .uname { font-weight: 600; font-size: 14px; }
+  .urow .rolebadge { font-size: 10px; padding: 2px 7px; border-radius: 999px;
+    background: var(--accent); color: #fff; }
+  .urow .permrow { display: flex; align-items: center; gap: 8px; margin-top: 6px; font-size: 12px; color: var(--muted); }
+  .urow .permrow span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .urow .permrow select { width: 110px; background: var(--panel2); color: var(--text);
+    border: 1px solid var(--border); border-radius: 6px; padding: 4px 6px; font-size: 12px; }
+  .urow button { font-size: 11px; padding: 4px 9px; }
+  .ufoot { padding: 12px 18px; border-top: 1px solid var(--border); display: flex; gap: 8px; }
+  .ufoot input { flex: 1; background: var(--panel2); border: 1px solid var(--border);
+    color: var(--text); border-radius: 8px; padding: 8px 10px; font-size: 13px; outline: none; }
+  .urow input[type=password], .urow input[type=file] {
+    background: var(--panel2); border: 1px solid var(--border); color: var(--text);
+    border-radius: 8px; padding: 8px 10px; font-size: 13px; outline: none;
+  }
+  .urow p { font-size: 12px; color: var(--muted); margin: 0 0 8px; line-height: 1.5; }
+  @media (max-width: 760px) {
+    body { grid-template-columns: 1fr; grid-template-areas: "top" "side" "main"; }
+    aside { flex-direction: row; align-items: center; overflow-x: auto; border-right: none; border-bottom: 1px solid var(--border); }
+    .proj-list { display: flex; max-height: none; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo"><img id="brandImage" width="30" height="30" alt="" src="/static/favicon.svg"><b id="brandName">Story Vault</b></div>
+  <input type="search" id="search" placeholder="Search elements and fields…">
+  <div class="spacer"></div>
+  <button id="btnSettings" hidden>Customize</button>
+  <button id="btnPresets" title="Manage genre prompts and apply one to this project">Presets</button>
+  <button id="btnDigest" title="Markdown digest of this project">Digest</button>
+  <button id="btnExport" title="Export visible project records as unencrypted JSON">Export</button>
+  <button id="btnBackup" title="Encrypted database backup / restore" style="display:none">⤓ Backup</button>
+  <button id="btnNewElement" class="primary">+ Element</button>
+</header>
+
+<aside>
+  <h3>Projects</h3>
+  <div class="proj-list" id="projList"></div>
+  <div class="proj-actions">
+    <button id="btnNewProject">+ New project</button>
+    <button id="btnUsers">👥 Users</button>
+  </div>
+  <h3>Filter</h3>
+  <div class="filters" id="filters">
+  </div>
+  <div class="side-foot">
+    <span class="who" id="whoami">Local-only</span>
+    <button id="btnLogout" title="Sign out">Sign out</button>
+  </div>
+</aside>
+
+<main id="main"></main>
+
+<div class="backdrop" id="backdrop"></div>
+
+<div class="login" id="loginOverlay">
+  <div class="card">
+    <img id="authIcon" width="44" height="44" alt="" src="/static/favicon.svg"><h2 id="authTitle">🔒 Story Vault</h2>
+    <p id="authHint"></p>
+    <input type="text" id="authName" placeholder="Username" autocomplete="username" style="display:none">
+    <input type="password" id="authPass" placeholder="Password" autocomplete="current-password">
+    <input type="password" id="authPass2" placeholder="Confirm password" style="display:none">
+    <div class="err" id="authErr"></div>
+    <button class="primary" id="authBtn">Unlock</button>
+  </div>
+</div>
+
+<div class="drawer" id="elDrawer">
+  <header><strong id="drawerTitle">Element</strong></header>
+  <div class="body">
+    <div><label>Name</label><input id="elName"></div>
+    <div><label>Type</label>
+      <select id="elKind">
+      </select>
+    </div>
+    <div><label>Status</label>
+      <select id="elStatus">
+        <option value="proposed">Proposed — brainstorming material</option>
+        <option value="approved">Approved — explicitly accepted</option>
+        <option value="canonical">Canonical — established fact</option>
+      </select>
+    </div>
+    <div><label>Tags (comma separated)</label><input id="elTags"></div>
+    <div style="flex:1;display:flex;flex-direction:column"><label>Content</label>
+      <textarea id="elBody" style="flex:1"></textarea></div>
+    <div id="customFields"></div>
+    <div class="checkline" id="elVisWrap">
+      <input type="checkbox" id="elPrivate">
+      <label for="elPrivate" style="margin:0;text-transform:none;letter-spacing:0;font-size:13px">
+        Private — visible only to you and the master account</label>
+    </div>
+  </div>
+  <div class="foot">
+    <button class="primary" id="elSave">Save</button>
+    <button class="danger" id="elDelete">Delete</button>
+    <button id="elCancel">Cancel</button>
+  </div>
+</div>
+
+<div class="drawer" id="prDrawer">
+  <header><strong>Project</strong></header>
+  <div class="body">
+    <div><label>Name</label><input id="prName"></div>
+    <div><label>Synopsis / premise</label><textarea id="prSynopsis"></textarea></div>
+  </div>
+  <div class="foot">
+    <button class="primary" id="prSave">Save</button>
+    <button class="danger" id="prDelete">Delete</button>
+    <button id="prCancel">Cancel</button>
+  </div>
+</div>
+
+<div class="umodal" id="userModal">
+  <header>
+    <strong>Users &amp; permissions</strong>
+    <button id="umClose">✕</button>
+  </header>
+  <div class="ubody" id="userList"></div>
+  <div class="ufoot">
+    <input type="text" id="newUsername" placeholder="New username">
+    <input type="password" id="newPassword" placeholder="Password">
+    <button class="primary" id="btnAddUser">Add user</button>
+  </div>
+</div>
+
+<div class="umodal" id="backupModal">
+  <header>
+    <strong>Encrypted backup &amp; restore</strong>
+    <button id="bmClose">✕</button>
+  </header>
+  <div class="ubody">
+    <div class="urow">
+      <div class="uhead"><span class="uname">Save a backup</span></div>
+      <p>Downloads the entire vault with a backup password of at least 12 characters.
+         Keep the file safe — use it to move this vault to another computer.</p>
+      <div style="display:flex;gap:8px">
+        <input type="password" id="bkPass" placeholder="Backup password" style="flex:1">
+        <button class="primary" id="btnBackupGo">Create backup</button>
+      </div>
+    </div>
+    <div class="urow">
+      <div class="uhead"><span class="uname">Restore from a backup</span></div>
+      <p style="color:var(--danger)">Replaces everything currently in this vault
+         (accounts, permissions, projects). Sign in again using the
+         accounts from the backup afterwards.</p>
+      <input type="file" id="bkFile" style="margin-bottom:8px">
+      <div style="display:flex;gap:8px">
+        <input type="password" id="bkImpPass" placeholder="Backup password" style="flex:1">
+        <button class="primary" id="btnImportGo">Import</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const KIND_META = {
+  character: { label: "Character", emoji: "👤", color: "var(--char)" },
+  location:  { label: "Location",  emoji: "📍", color: "var(--loc)" },
+  plot:      { label: "Plot",      emoji: "🧩", color: "var(--plot)" },
+  note:      { label: "Note",      emoji: "📝", color: "var(--note)" },
+  other:     { label: "Other",     emoji: "✦", color: "var(--other)" },
+  voice:     { label: "Voice DNA", emoji: "🎙", color: "var(--voice)" },
+  reference: { label: "Reference", emoji: "📄", color: "var(--ref)" },
+  psychology:{ label: "Psychology", emoji: "🧠", color: "var(--psy)" },
+  canon:     { label: "Canon",     emoji: "📜", color: "var(--canon)" },
+  rejected:  { label: "Rejected",  emoji: "🚫", color: "var(--rej)" },
+  reader:    { label: "Reader",    emoji: "👁", color: "var(--reader)" },
+  handoff:   { label: "Handoff",   emoji: "🔁", color: "var(--hand)" },
+};
+
+let me = null;
+let projects = [];
+let elements = [];
+let currentProject = null;
+let currentKind = "all";
+let editingElement = null;
+let editingProject = null;
+let authMode = "login";
+
+const $ = (id) => document.getElementById(id);
+const isMaster = () => !!(me && me.is_master);
+const canEdit = () => isMaster() || (currentProject && currentProject.level === "edit");
+
+async function api(method, url, body) {
+  const res = await fetch(url, {
+    method,
+    headers: body ? { "Content-Type": "application/json" } : {},
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  if (!res.ok) {
+    let msg = "Request failed";
+    try { msg = (await res.json()).error || msg; } catch {}
+    throw new Error(msg);
+  }
+  return res.status === 204 ? null : res.json();
+}
+
+/* ------------------------------------------------------------ auth screens */
+
+function showAuth(mode) {
+  authMode = mode;
+  $("loginOverlay").classList.add("show");
+  $("authErr").textContent = "";
+  $("authName").value = "";
+  $("authPass").value = "";
+  $("authPass2").value = "";
+  if (mode === "setup") {
+    $("authTitle").textContent = "🛠 First-time setup";
+    $("authHint").textContent =
+      "Create the master account. It has full access to everything and can " +
+      "create other accounts and grant per-project permissions.";
+    $("authName").style.display = "";
+    $("authPass2").style.display = "";
+    $("authBtn").textContent = "Create master account";
+  } else {
+    $("authTitle").textContent = document.title;
+    $("authHint").textContent = "Sign in with your account.";
+    $("authName").style.display = "";
+    $("authPass2").style.display = "none";
+    $("authBtn").textContent = "Sign in";
+  }
+}
+
+async function doAuth() {
+  const username = $("authName").value.trim();
+  const password = $("authPass").value;
+  $("authErr").textContent = "";
+  if (!username || !password) { $("authErr").textContent = "Username and password required"; return; }
+  if (authMode === "setup") {
+    if (password !== $("authPass2").value) {
+      $("authErr").textContent = "Passwords do not match"; return;
+    }
+    const res = await fetch("/api/setup", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ username, password }),
+    });
+    if (!res.ok) { $("authErr").textContent = (await res.json()).error; return; }
+    const data = await res.json();
+    me = data.user;
+  } else {
+    const res = await fetch("/api/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ username, password }),
+    });
+    if (!res.ok) { $("authErr").textContent = "Wrong username or password"; return; }
+    const data = await res.json();
+    me = data.user;
+  }
+  $("loginOverlay").classList.remove("show");
+  startApp();
+}
+
+$("authBtn").onclick = doAuth;
+$("authPass").addEventListener("keydown", e => { if (e.key === "Enter") doAuth(); });
+$("authPass2").addEventListener("keydown", e => { if (e.key === "Enter") doAuth(); });
+
+async function boot() {
+  let b;
+  try {
+    const res = await fetch("/api/bootstrap");
+    b = await res.json();
+  } catch (e) {
+    showAuth("login");
+    $("authErr").textContent = "Cannot reach the server — is the container running?";
+    return;
+  }
+  applyBrand(b.brand);
+  if (b.setup_required) showAuth("setup");
+  else if (!b.authenticated) showAuth("login");
+  else { me = b.user; startApp(); }
+}
+
+$("btnLogout").onclick = async () => {
+  try { await api("POST", "/api/logout"); } catch {}
+  location.reload();
+};
+
+/* ------------------------------------------------------------ app */
+
+function startApp() {
+  $("btnSettings").hidden = !isMaster();
+  $("whoami").textContent =
+    `Signed in as ${me.username}${isMaster() ? " (master)" : ""}`;
+  $("btnNewProject").style.display = isMaster() ? "" : "none";
+  $("btnUsers").style.display = isMaster() ? "" : "none";
+  $("btnBackup").style.display = isMaster() ? "" : "none";
+  loadProjects();
+}
+
+async function loadProjects() {
+  projects = await api("GET", "/api/projects");
+  renderSidebar();
+  if (currentProject && !projects.find(p => p.id === currentProject.id)) {
+    currentProject = null;
+  }
+  if (!currentProject && projects.length) selectProject(projects[0].id);
+  if (!projects.length) { currentProject = null; layout = null; $("filters").replaceChildren(); renderMain(); }
+}
+
+let layout = null;
+let requestNumber = 0;
+
+async function loadElements() {
+  if (!currentProject || !layout) return;
+  const number = ++requestNumber;
+  const params = new URLSearchParams({kind:currentKind, q:$("search").value});
+  try {
+    const rows = await api("GET", "/api/projects/"+currentProject.id+"/elements?"+params);
+    if (number !== requestNumber) return;
+    elements = rows;
+    renderMain();
+  } catch (e) {
+    if (number === requestNumber) $("main").textContent = e.message;
+  }
+}
+
+async function selectProject(pid) {
+  const number = ++requestNumber;
+  currentProject = projects.find(p => p.id === pid);
+  currentKind = "all";
+  layout = null;
+  elements = [];
+  $("search").value = "";
+  $("main").replaceChildren();
+  $("filters").replaceChildren();
+  renderSidebar();
+  updateHeaderButtons();
+  if (!currentProject) return;
+  try {
+    const result = await api("GET", "/api/projects/"+pid+"/layout");
+    if (number !== requestNumber) return;
+    layout = result;
+    renderTypes();
+    updateHeaderButtons();
+    await loadElements();
+  } catch (e) {
+    if (number === requestNumber) $("main").textContent = e.message;
+  }
+}
+
+function updateHeaderButtons() {
+  $("btnNewElement").style.display = layout && canEdit() ? "" : "none";
+  $("btnSettings").disabled = !!currentProject && !layout;
+}
+
+function renderSidebar() {
+  const list = $("projList");
+  list.innerHTML = "";
+  for (const p of projects) {
+    const div = document.createElement("div");
+    div.className = "proj" + (currentProject && p.id === currentProject.id ? " active" : "");
+    const editable = isMaster() || p.level === "edit";
+    div.innerHTML = `<span class="pname"></span>` +
+      (editable ? `<span class="pedit" title="Edit project">✎</span>` : "") +
+      `<span class="pcount">${p.element_count}</span>`;
+    div.querySelector(".pname").textContent = p.name;
+    const editBtn = div.querySelector(".pedit");
+    if (editBtn) editBtn.onclick = (ev) => { ev.stopPropagation(); openProject(p); };
+    div.onclick = () => selectProject(p.id);
+    list.appendChild(div);
+  }
+}
+
+function renderMain() {
+  updateHeaderButtons();
+  const main = $("main");
+  main.innerHTML = "";
+  if (!currentProject) {
+    const hint = isMaster()
+      ? `No projects yet.<br>Create one with “+ New project” in the sidebar.`
+      : `No projects shared with you yet.<br>Ask the master account for access.`;
+    main.innerHTML = `<div class="empty">${hint}</div>`;
+    return;
+  }
+  if (!elements.length) {
+    main.innerHTML = '<div class="empty"></div>';
+    main.firstChild.textContent = $("search").value ? "No matching elements." : "No elements in this view yet.";
+    return;
+  }
+  const grid = document.createElement("div");
+  grid.className = "grid";
+  for (const el of elements) {
+    const meta = typeInfo(el.kind);
+    const st = ["approved","canonical"].includes(el.status) ? el.status : "proposed";
+    const card = document.createElement("div");
+    card.className = "card";
+    card.innerHTML = `
+      <span class="badge" style="background:${meta.color}"></span>
+      <span class="status-badge st-${st}">${st}</span>
+      <h4></h4>
+      <div class="tags"></div>
+      <div class="preview"></div>`;
+    card.querySelector(".badge").textContent = meta.emoji + " " + meta.label;
+    card.querySelector("h4").textContent = (el.visibility === "private" ? "🔒 " : "") + el.name;
+    card.querySelector(".status-badge").hidden = layout.removed.includes("status");
+    card.querySelector(".tags").textContent = el.tags;
+    card.querySelector(".preview").textContent = el.body;
+    showValues(card, el);
+    card.onclick = () => openElement(el);
+    grid.appendChild(card);
+  }
+  main.appendChild(grid);
+}
+
+function openElement(el) {
+  editingElement = el || null;
+  const readOnly = el && !canTouchElement(el);
+  $("drawerTitle").textContent = el ? (readOnly ? "Element (read-only)" : "Edit element") : "New element";
+  renderFields(el, readOnly);
+  $("elName").value = el ? el.name : "";
+  $("elKind").value = el ? el.kind : layout.types[0].id;
+  $("elStatus").value = el ? (el.status || "proposed") : "proposed";
+  $("elTags").value = el ? el.tags : "";
+  $("elBody").value = el ? el.body : "";
+  $("elPrivate").checked = !!(el && el.visibility === "private");
+  $("elDelete").style.display = el && !readOnly ? "" : "none";
+  $("elSave").style.display = readOnly ? "none" : "";
+  for (const id of ["elName", "elKind", "elStatus", "elTags", "elBody", "elPrivate"]) {
+    $(id).disabled = !!readOnly;
+  }
+  $("elVisWrap").style.display = (el || canEdit()) ? "" : "none";
+  $("elDrawer").classList.add("open");
+  $("backdrop").classList.add("show");
+}
+
+// Can this user edit/delete a given element?
+function canTouchElement(el) {
+  if (isMaster()) return true;
+  if (currentProject && currentProject.level !== "edit") return false;
+  if (el.visibility === "private" && el.owner_id !== me.id) return false;
+  return true;
+}
+
+function closeElement() {
+  $("elDrawer").classList.remove("open");
+  $("backdrop").classList.remove("show");
+  editingElement = null;
+}
+
+async function saveElement() {
+  if (!currentProject) return;
+  const payload = {
+    name: $("elName").value.trim(),
+    kind: $("elKind").value,
+    layoutRevision: layout.revision,
+    custom_values: Object.fromEntries(layout.fields.map(f => [f.id, $(f.id).value])),
+    tags: $("elTags").value.trim(),
+    body: $("elBody").value,
+    status: $("elStatus").value,
+    visibility: $("elPrivate").checked ? "private" : "shared",
+  };
+  if (!payload.name) { alert("Name is required"); return; }
+  try {
+    if (editingElement) await api("PUT", `/api/elements/${editingElement.id}`, payload);
+    else await api("POST", `/api/projects/${currentProject.id}/elements`, payload);
+  } catch (e) { alert(e.message); return; }
+  closeElement();
+  await loadProjects();
+  await loadElements();
+}
+
+async function deleteElement() {
+  if (!editingElement) return;
+  if (!confirm("Delete this element?")) return;
+  try { await api("DELETE", `/api/elements/${editingElement.id}`); }
+  catch (e) { alert(e.message); return; }
+  closeElement();
+  await loadProjects();
+  await loadElements();
+}
+
+function openProject(pr) {
+  editingProject = pr || null;
+  $("prName").value = pr ? pr.name : "";
+  $("prSynopsis").value = pr ? pr.synopsis : "";
+  $("prDelete").style.display = pr && isMaster() ? "" : "none";
+  $("prDrawer").classList.add("open");
+  $("backdrop").classList.add("show");
+}
+
+function closeProject() {
+  $("prDrawer").classList.remove("open");
+  $("backdrop").classList.remove("show");
+  editingProject = null;
+}
+
+async function saveProject() {
+  const name = $("prName").value.trim();
+  if (!name) { alert("Name is required"); return; }
+  const payload = { name, synopsis: $("prSynopsis").value };
+  try {
+    if (editingProject) await api("PUT", `/api/projects/${editingProject.id}`, payload);
+    else {
+      const p = await api("POST", "/api/projects", payload);
+      closeProject();
+      await loadProjects();
+      selectProject(p.id);
+      return;
+    }
+  } catch (e) { alert(e.message); return; }
+  closeProject();
+  await loadProjects();
+  await loadElements();
+}
+
+async function deleteProject() {
+  if (!editingProject) return;
+  if (!confirm(`Delete project “${editingProject.name}” and all its elements?`)) return;
+  try { await api("DELETE", `/api/projects/${editingProject.id}`); }
+  catch (e) { alert(e.message); return; }
+  closeProject();
+  currentProject = null;
+  await loadProjects();
+}
+
+async function exportData() {
+  if (!currentProject) { alert("Pick a project first"); return; }
+  const data = await api("GET", `/api/projects/${currentProject.id}/export`);
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `${currentProject.name.replace(/\s+/g, "-").toLowerCase()}-storyvault.json`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+/* ------------------------------------------------------------ users modal */
+
+async function openUsers() {
+  $("userModal").classList.add("open");
+  $("backdrop").classList.add("show");
+  await refreshUsers();
+}
+
+function closeUsers() {
+  $("userModal").classList.remove("open");
+  if (!$("elDrawer").classList.contains("open") &&
+      !$("prDrawer").classList.contains("open") &&
+      !$("backupModal").classList.contains("open")) {
+    $("backdrop").classList.remove("show");
+  }
+}
+
+/* ------------------------------------------------------------ backup modal */
+
+function openBackup() {
+  $("bkPass").value = "";
+  $("bkImpPass").value = "";
+  $("bkFile").value = "";
+  $("backupModal").classList.add("open");
+  $("backdrop").classList.add("show");
+}
+
+function closeBackup() {
+  $("backupModal").classList.remove("open");
+  if (!$("elDrawer").classList.contains("open") &&
+      !$("prDrawer").classList.contains("open") &&
+      !$("userModal").classList.contains("open")) {
+    $("backdrop").classList.remove("show");
+  }
+}
+
+$("btnBackup").onclick = openBackup;
+$("bmClose").onclick = closeBackup;
+
+$("btnBackupGo").onclick = async () => {
+  const password = $("bkPass").value;
+  if (!password) { alert("Choose a backup password of at least 12 characters"); return; }
+  let res;
+  try {
+    res = await fetch("/api/backup", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ password }),
+    });
+  } catch (e) { alert("Cannot reach the server"); return; }
+  if (!res.ok) {
+    let msg = "Backup failed";
+    try { msg = (await res.json()).error || msg; } catch {}
+    alert(msg);
+    return;
+  }
+  const blob = await res.blob();
+  const cd = res.headers.get("Content-Disposition") || "";
+  const m = cd.match(/filename="(.+)"/);
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = m ? m[1] : "storyvault-backup.db";
+  a.click();
+  URL.revokeObjectURL(a.href);
+};
+
+$("btnImportGo").onclick = async () => {
+  const fileInput = $("bkFile");
+  const password = $("bkImpPass").value;
+  if (!fileInput.files.length) { alert("Choose a backup file"); return; }
+  if (!password) { alert("Enter the backup password"); return; }
+  if (!confirm("Import this backup? It replaces ALL current data in this vault.")) return;
+  const form = new FormData();
+  form.append("file", fileInput.files[0]);
+  form.append("password", password);
+  let res;
+  try {
+    res = await fetch("/api/import", { method: "POST", body: form });
+  } catch (e) { alert("Cannot reach the server"); return; }
+  if (!res.ok) {
+    let msg = "Import failed";
+    try { msg = (await res.json()).error || msg; } catch {}
+    alert(msg);
+    return;
+  }
+  alert("Imported. You'll now sign in with the accounts from the backup.");
+  location.reload();
+};
+
+async function refreshUsers() {
+  const [users, projs] = await Promise.all([
+    api("GET", "/api/users"), api("GET", "/api/projects"),
+  ]);
+  const box = $("userList");
+  box.innerHTML = "";
+  if (!users.length) {
+    box.innerHTML = `<div class="empty" style="margin-top:10px">No users.</div>`;
+    return;
+  }
+  for (const u of users) {
+    const row = document.createElement("div");
+    row.className = "urow";
+    const head = document.createElement("div");
+    head.className = "uhead";
+    head.innerHTML = `<span class="uname"></span>` +
+      (u.is_master ? `<span class="rolebadge">master</span>` : "") +
+      `<div style="flex:1"></div>` +
+      `<button data-act="pw">Reset password</button>` +
+      `<button data-act="del" class="danger">Delete</button>`;
+    head.querySelector(".uname").textContent = u.username;
+    head.querySelector('[data-act="pw"]').onclick = async () => {
+      const pw = prompt(`New password for ${u.username}:`);
+      if (!pw) return;
+      try { await api("PUT", `/api/users/${u.id}`, { password: pw }); }
+      catch (e) { alert(e.message); }
+    };
+    head.querySelector('[data-act="del"]').onclick = async () => {
+      if (!confirm(`Delete user “${u.username}”?`)) return;
+      try { await api("DELETE", `/api/users/${u.id}`); }
+      catch (e) { alert(e.message); return; }
+      await refreshUsers();
+    };
+    row.appendChild(head);
+    if (projs.length) {
+      const permBox = document.createElement("div");
+      for (const p of projs) {
+        const existing = (u.perms || []).find(x => x.project_id === p.id);
+        const line = document.createElement("div");
+        line.className = "permrow";
+        line.innerHTML = `<span></span>` +
+          `<select data-pid="${p.id}">
+             <option value="">no access</option>
+             <option value="view">view</option>
+             <option value="edit">edit</option>
+           </select>`;
+        line.querySelector("span").textContent = p.name;
+        const sel = line.querySelector("select");
+        sel.value = existing ? existing.level : "";
+        sel.onchange = async () => {
+          const perms = [...permBox.querySelectorAll("select")]
+            .filter(s => s.value)
+            .map(s => ({ project_id: s.dataset.pid, level: s.value }));
+          try { await api("PUT", `/api/users/${u.id}/perms`, { perms }); }
+          catch (e) { alert(e.message); }
+          await loadProjects();
+        };
+        permBox.appendChild(line);
+      }
+      row.appendChild(permBox);
+    }
+    box.appendChild(row);
+  }
+}
+
+$("btnUsers").onclick = openUsers;
+$("umClose").onclick = closeUsers;
+$("btnAddUser").onclick = async () => {
+  const username = $("newUsername").value.trim();
+  const password = $("newPassword").value;
+  if (!username || !password) { alert("Username and password required"); return; }
+  try { await api("POST", "/api/users", { username, password }); }
+  catch (e) { alert(e.message); return; }
+  $("newUsername").value = "";
+  $("newPassword").value = "";
+  await refreshUsers();
+};
+
+/* ------------------------------------------------------------ wiring */
+
+$("btnNewElement").onclick = () => {
+  if (!currentProject) { alert("Create a project first"); return; }
+  openElement(null);
+};
+$("btnNewProject").onclick = () => openProject(null);
+$("elSave").onclick = saveElement;
+$("elDelete").onclick = deleteElement;
+$("elCancel").onclick = closeElement;
+$("prSave").onclick = saveProject;
+$("prDelete").onclick = deleteProject;
+$("prCancel").onclick = closeProject;
+$("btnExport").onclick = exportData;
+$("backdrop").onclick = () => {
+  closeElement(); closeProject(); closeUsers(); closeBackup();
+};
+
+let searchTimer;
+$("search").oninput = () => {
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(loadElements, 250);
+};
+
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") { closeElement(); closeProject(); closeUsers(); closeBackup(); }
+});
+
+$("btnDigest").onclick = () => {
+  if (!currentProject) { alert("Pick a project first"); return; }
+  window.open(`/api/projects/${currentProject.id}/digest`);
+};
+
+</script>
+<dialog id="settings" aria-labelledby="settingsTitle">
+  <div class="row"><h2 id="settingsTitle">Customize</h2><button id="settingsClose">Close</button></div>
+  <nav aria-label="Customization">
+    <button data-tab="appearance">Appearance</button>
+    <button data-tab="fields">Fields</button>
+    <button data-tab="types">Element types</button>
+  </nav>
+  <div class="settingsBody">
+    <section id="appearance">
+      <p>Visible across this vault, including the sign-in screen and browser tab.</p>
+      <label for="appName">Application name</label>
+      <div class="row"><img id="iconPreview" width="48" height="48" alt=""><input id="appName" maxlength="48"></div>
+      <label>App icon and favicon</label>
+      <div class="row icons">
+        <button id="bookIcon"><img alt="" src="/static/favicon.svg" width="28">Book</button>
+        <button id="codeIcon"><img alt="" src="/static/code.svg" width="28">Code</button>
+        <button id="uploadIcon">Upload image…</button>
+        <input id="imageFile" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+      </div>
+      <p>Use a PNG, JPEG or WebP up to 4 MB. The browser fits it into a 128 × 128 square.</p>
+      <button id="resetBrand">Restore Story Vault branding</button>
+    </section>
+    <section id="projectOptions">
+      <div class="row"><strong id="layoutProject"></strong><button id="softwareLayout">Software project</button></div>
+      <section id="fields">
+        <p>Rename any field. Name and type identify each element. Removing status resets review decisions to proposed.</p>
+        <div id="coreFields"></div>
+        <div class="row"><h3>Custom fields</h3><button id="addField">+ Add field</button></div>
+        <div id="fieldRows"></div>
+        <p>Deleting a field clears its values from every element in this project when you save. Back up first.</p>
+      </section>
+      <section id="types">
+        <p>Rename or add categories for the filters and editor. Removing a type moves its elements to the fallback category.</p>
+        <div id="typeRows"></div>
+        <button id="addType">+ Add type</button>
+      </section>
+    </section>
+  </div>
+  <div class="row settingsFoot"><span id="settingsError" role="alert"></span><button class="primary" id="settingsSave">Save changes</button></div>
+</dialog>
+
+<script src="/static/settings.js"></script>
+<script>boot();</script>
+<style>
+#presets {color:var(--text);background:var(--panel);width:min(780px,94vw);border:1px solid var(--border);border-radius:16px;padding:24px;max-height:90vh}
+#presets::backdrop {background:#080910ba}
+#presets h2 {margin:0;font-size:21px}
+#presets small,#presets p {color:var(--muted);font-size:13px;line-height:1.5}
+#presets .prow {display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+#presets .spread {justify-content:space-between}
+#presets input,#presets select,#presets textarea {font:inherit;display:block;background:var(--bg);color:var(--text);border:1px solid var(--border);padding:11px;border-radius:6px;width:100%;margin-top:5px}
+#presets textarea {height:200px;min-height:120px;resize:vertical;line-height:1.5}
+#presets label {font-size:14px;display:block;margin:15px 0}
+#presets .box {padding:14px;background:var(--panel2);border-radius:10px;margin-top:18px}
+#presets pre {white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;font-size:14px}
+#presets button:disabled {opacity:.45;cursor:default}
+#presetStatus {color:var(--loc);margin-top:12px;display:block}
+</style>
+<dialog id="presets" aria-labelledby="presetHeading">
+ <div class="prow spread"><h2 id="presetHeading">Genre presets</h2><button id="presetClose">Close</button></div>
+ <p>Keep a private library of writing prompts. Apply a copy to a project when you want its readers and agents to use it.</p>
+ <label>My presets<select id="presetSelect"></select></label>
+ <div class="prow"><button id="presetNew">+ New preset</button><button id="presetStarter">Use VCM starter</button></div>
+ <label>Preset name<input id="presetName" maxlength="80" placeholder="e.g. Historical mystery"></label>
+ <label>Prompt<textarea id="presetPrompt" maxlength="16000" placeholder="Describe genre, point of view, pacing, tone and boundaries…"></textarea></label>
+ <div class="prow"><button class="primary" id="presetSave">Save preset</button><button id="presetCopy">Copy prompt</button><button class="danger" id="presetDelete">Delete preset</button></div>
+ <div class="box" id="presetBox">
+   <strong id="presetProject"></strong>
+   <details><summary id="presetCurrent"></summary><pre id="presetPreview"></pre></details>
+   <p>Everyone with access to this project can read the applied copy in its digest. Reapply after changes.</p>
+   <div class="prow"><button class="primary" id="presetApply">Apply to project</button><button id="presetClear">Remove from project</button></div>
+ </div>
+ <small id="presetStatus" role="status"></small>
+</dialog>
+<script>
+(()=>{
+ const dialog=$('presets'), list=$('presetSelect'), title=$('presetName'), promptBox=$('presetPrompt'), status=$('presetStatus');
+ let items=[],selected=null,active=null,pid=null,editable=false;
+ const dirty=()=>title.value!==(selected?.name||'') || promptBox.value!==(selected?.prompt||'');
+ const safe=()=>!dirty()||confirm('Discard unsaved prompt changes?');
+ function update(){
+   $('presetDelete').disabled=!selected;
+   $('presetApply').disabled=!editable||!selected||dirty();
+   $('presetClear').disabled=!editable||!active;
+   $('presetCurrent').textContent=active?'Applied · '+active.name:'No genre preset applied';
+   $('presetPreview').textContent=active?.prompt||'';
+ }
+ function select(id){
+   selected=items.find(x=>x.id===id)||null;
+   list.value=selected?.id||'';
+   title.value=selected?.name||'';
+   promptBox.value=selected?.prompt||'';
+   status.textContent='';update();
+ }
+ async function load(id=''){
+   items=await api('GET','/api/presets');
+   list.replaceChildren(new Option('New preset',''),...items.map(p=>new Option(p.name,p.id)));
+   select(id);
+ }
+ function bind(button,fn){
+   $(button).onclick=async()=>{
+     try{status.textContent='';await fn();}
+     catch(e){status.textContent=e.message;if(!dialog.open)alert(e.message);}
+   };
+ }
+ bind('btnPresets',async()=>{
+   pid=currentProject?.id||null;
+   editable=!!pid&&canEdit();
+   active=pid?(await api('GET','/api/projects/'+pid+'/preset')).preset:null;
+   $('presetBox').hidden=!pid;
+   $('presetProject').textContent=currentProject?.name||'';
+   await load();
+   select(items.find(p=>active&&p.name===active.name&&p.prompt===active.prompt)?.id||items[0]?.id);
+   dialog.showModal();
+ });
+ dialog.oncancel=e=>{if(!safe())e.preventDefault();};
+ dialog.onclose=()=>{items=[];active=null;list.replaceChildren();select('');};
+ bind('presetClose',()=>{if(safe())dialog.close();});
+ list.onchange=()=>{if(safe())select(list.value);else list.value=selected?.id||'';};
+ title.oninput=promptBox.oninput=update;
+ bind('presetNew',()=>{if(safe()){select('');title.focus();}});
+ bind('presetStarter',()=>{
+   if(!safe())return;
+   select('');title.value='VCM · Writing workflow';
+   promptBox.value='Genre and tone: [describe your genre here].\nViewpoint: [choose narrator and tense].\nPacing: [describe scene rhythm].\n\nResume from VCM. Confirm the authorized Story Vault project and retention preference before saving. Read its digest and respect established canon. Keep proposals separate from accepted changes. Use only configured logins. Never put credentials in either memory system. For permanent work, propose changes for human review in Story Vault and save only the agreed next action in VCM. Keep temporary work out of durable memory. Ask before deleting any temporary records.';
+   update();title.focus();
+ });
+ bind('presetSave',async()=>{
+   const x=await api(selected?'PUT':'POST','/api/presets'+(selected?'/'+selected.id:''),{name:title.value,prompt:promptBox.value,updated_at:selected?.updated_at});
+   await load(x.id);status.textContent='Saved in your private library.';
+ });
+ bind('presetCopy',async()=>{
+   try{await navigator.clipboard.writeText(promptBox.value);status.textContent='Prompt copied.';}
+   catch{promptBox.select();status.textContent='Press Ctrl+C or Command+C to copy.';}
+ });
+ bind('presetDelete',async()=>{
+   if(!selected||!confirm('Delete “'+selected.name+'” from your library? Copies already applied to projects will remain.'))return;
+   await api('DELETE','/api/presets/'+selected.id,{updated_at:selected.updated_at});await load();status.textContent='Preset deleted.';
+ });
+ async function apply(p){
+   if(!editable||pid!==currentProject?.id)return;
+   if(!confirm(p?'Share a copy of “'+p.name+'” in the digest for “'+currentProject.name+'”?':'Remove the preset from this project only?'))return;
+   active=(await api('PUT','/api/projects/'+pid+'/preset',{id:p?.id||null,updated_at:p?.updated_at})).preset;
+   update();status.textContent=p?'Applied to this project.':'Removed from this project.';
+ }
+ bind('presetApply',()=>apply(selected));bind('presetClear',()=>apply(null));
+})();
+</script>
+</body>
+</html>
